@@ -8,11 +8,11 @@
   const letterTrigger = $('#open-month-letter');
   const notes = [
     'askimm bazen sadece yanında oturmak istiyorum. konuşmasak da olur, sen ol yeter.',
-    'bir ay geçti diye az seviyorum sanma bebegimmm. daha beraber yapacağımız bir sürü şey var.',
+    'iki ay geçti diye az seviyorum sanma bebegimmm. daha beraber yapacağımız bir sürü şey var.',
     'şu an yanında olsam telefonu bırakıp sana sarılırdım. baya da bırakmazdım.',
     'nazlimm sen gülünce benim de durduk yere gülesim geliyor. hep böyle gül olur mu.',
     'bugünün nasıl geçti bilmiyorum ama şunu bil: seni cok seviyorum hayatimmm.',
-    'iyi ki seninle biz olmuşuz. ilk ayımız da bu sayfa da sana, bebegimmm ♡'
+    'iyi ki seninle biz olmuşuz. 2. ayımız da bu sayfa da sana, bebegimmm ♡'
   ];
   let noteIndex = 0;
   $('#next-note').addEventListener('click', () => {
@@ -185,6 +185,21 @@
       }
     }else if(type==='rings'){
       for(let i=0;i<13;i++)svg.append(svgNode('ellipse',{cx:160,cy:95,rx:20+i*4.1,ry:20+i*4.1,transform:`translate(${Math.cos(i*.55)*12} ${Math.sin(i*.55)*9})`,fill:'none',stroke:`rgba(229,154,181,${.18+i*.025})`,'stroke-width':.7}));
+    }else if(type==='lilies'){
+      const stems=[[160,174,132,126,118,86],[160,174,148,118,142,56],[160,174,164,116,166,46],[160,174,180,122,196,68],[160,174,192,136,210,104]];
+      stems.forEach(([x0,y0,cx,cy,x1,y1])=>{
+        svg.append(svgNode('path',{d:`M${x0},${y0} Q${cx},${cy} ${x1},${y1}`,fill:'none',stroke:'#69ab3a','stroke-width':1.5,'stroke-dasharray':'2 2'}));
+        svg.append(svgNode('path',{d:`M${(x0+cx)/2},${(y0+cy)/2} Q${cx-14},${cy+8} ${cx-20},${cy-4}`,fill:'none',stroke:'#558e2f','stroke-width':1.2,'stroke-dasharray':'2 1.5'}));
+        svg.append(svgNode('path',{d:`M${(x0+cx)/2},${(y0+cy)/2} Q${cx+14},${cy+6} ${cx+20},${cy-6}`,fill:'none',stroke:'#7fc247','stroke-width':1.2,'stroke-dasharray':'2 1.5'}));
+      });
+      [[118,86,18,-.3],[142,56,21,-.1],[166,46,20,.1],[196,68,21,.35],[210,104,17,.5],[158,92,22,.05]].forEach(([fx,fy,r,rot])=>{
+        for(let p=0;p<6;p++){
+          const a=rot+p*TAU/6,px=fx+Math.cos(a)*r,py=fy+Math.sin(a)*r,nx=-Math.sin(a)*r*.34,ny=Math.cos(a)*r*.34;
+          svg.append(svgNode('path',{d:`M${fx},${fy} Q${(fx+px)/2+nx},${(fy+py)/2+ny} ${px},${py} Q${(fx+px)/2-nx},${(fy+py)/2-ny} ${fx},${fy}`,fill:'rgba(242,115,168,.24)',stroke:'#f89ac2','stroke-width':.75,'stroke-dasharray':'2 1.4'}));
+        }
+        svg.append(svgNode('circle',{cx:fx,cy:fy,r:2.3,fill:'#f5d07a'}));
+      });
+      svg.append(svgNode('text',{x:102,y:62,fill:'#ffd65c','font-size':7,'font-family':'monospace'},'=%'));
     }else{
       for(let i=0;i<42;i++){
         const points=Array.from({length:6},(_,j)=>{const t=j*4*Math.PI/5+i*.03,r=18+i*1.4;return{x:160+Math.cos(t)*r,y:95+Math.sin(t)*r};});previewPath(svg,points,`hsla(${i*7+10},65%,70%,.5)`,.55);
