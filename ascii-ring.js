@@ -336,6 +336,8 @@
     const lidAngle = ((wiggle + swing + settle) * Math.PI) / 180;
     const lidCos = Math.cos(lidAngle);
     const lidSin = Math.sin(lidAngle);
+    // Ring starts rising once the lid is ~60% open (≈3.3s) and is fully up by ≈4.6s
+    const ringRise = ease((time - 3.3) / 1.3);
 
     // Keep camera smoothly showcasing the front 3/4 view so the circular ring & open lid always shine!
     const yawDeg = reduced.matches ? 24 : (28 * Math.sin(time * 0.58 + 0.55) + 6 * Math.sin(time * 0.25));
@@ -385,7 +387,12 @@
           nz = nnz;
         }
 
-        if (assemble < 0.999) {
+        // Ring + diamond stay hidden inside the closed box, then rise up only after the lid opens
+        if (p.mat === 3 || p.mat === 4) {
+          if (ringRise <= 0.001) continue;
+          y -= (1 - ringRise) * 1.0;
+          if (y < -0.01) continue;
+        } else if (assemble < 0.999) {
           const k = 1 - assemble;
           x += p.sx * k;
           y += p.sy * k;
