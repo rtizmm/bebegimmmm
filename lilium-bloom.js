@@ -2,10 +2,14 @@
   'use strict';
 
   const canvas = document.getElementById('art');
-  const ctx = canvas && canvas.getContext('2d');
+  const out = canvas && canvas.getContext('2d');
+  const off = document.createElement('canvas');
+  const ctx = off.getContext('2d', { willReadFrequently: true });
+  const RAMP = ' .,:;=+*#%@';
+  let cols = 80, rows = 70, cellW = 6, cellH = 8, fontSize = 8, offsetX = 0, offsetY = 0;
   const motionBtn = document.getElementById('motion');
   const replayBtn = document.getElementById('replay');
-  if (!canvas || !ctx) {
+  if (!canvas || !out) {
     if (motionBtn) motionBtn.disabled = true;
     return;
   }
@@ -481,88 +485,100 @@
     const padY = Math.max(14, height * 0.045);
     const hudAlpha = smooth(0.4, 1.3, t) * 0.78;
     if (hudAlpha <= 0.01) return;
-
-    ctx.save();
-    ctx.globalAlpha = hudAlpha;
-    ctx.font = '600 9.5px "DM Sans", Menlo, Consolas, monospace';
-    ctx.fillStyle = 'rgba(242, 224, 234, 0.82)';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText('LILIUM ORIENTALIS', padX, padY);
-
-    // Bottom-left stage indicator & progress line (matching the video!)
+    out.save();
+    out.globalAlpha = hudAlpha;
+    out.font = '600 9.5px Menlo, Consolas, monospace';
+    out.fillStyle = 'rgba(242, 224, 234, 0.82)';
+    out.textAlign = 'left';
+    out.textBaseline = 'top';
+    out.fillText('LILIUM ORIENTALIS', padX, padY);
     const prog = clamp(t / 6.8, 0, 1);
     const stageText =
       t < 2.1 ? 'AŞAMA 1 · GÖVDE VE YAPRAKLAR' :
-      t < 4.4 ? 'AŞAMA 2 · 3B ÇİZGİ KAFES' :
+      t < 4.4 ? 'AŞAMA 2 · ÇİZGİ KAFES' :
       t < 6.6 ? 'AŞAMA 3 · ÇİÇEKLER AÇIYOR' :
                 'LILIUM ORIENTALIS · TAM AÇILIŞ ♡';
-
-    ctx.font = '500 8.5px Menlo, Consolas, monospace';
-    ctx.fillStyle = 'rgba(222, 198, 212, 0.72)';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(stageText, padX, height - padY - 7);
-
+    out.font = '500 8.5px Menlo, Consolas, monospace';
+    out.fillStyle = 'rgba(222, 198, 212, 0.72)';
+    out.textBaseline = 'bottom';
+    out.fillText(stageText, padX, height - padY - 7);
     const barW = Math.min(180, width * 0.36);
-    const barY = height - padY;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.fillRect(padX, barY - 2, barW, 2);
-    ctx.fillStyle = '#ff88bc';
-    ctx.fillRect(padX, barY - 2, barW * prog, 2);
-    ctx.restore();
+    out.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    out.fillRect(padX, height - padY - 2, barW, 2);
+    out.fillStyle = '#ff88bc';
+    out.fillRect(padX, height - padY - 2, barW * prog, 2);
+    out.restore();
   }
 
   function render() {
-    ctx.clearRect(0, 0, width, height);
+    // Draw the botanical scene in CSS-pixel coordinates, squashed into one pixel per ASCII cell.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cols, rows);
+    ctx.setTransform(cols / width, 0, 0, rows / height, 0, 0);
+
     const S = Math.min(width, height);
     const ox = (width - S) * 0.5;
     const oy = (height - S) * 0.5;
-
-    // 1. Floating sparkling stardust dots
-    for (let i = 0; i < sparks.length; i++) {
-      const sp = sparks[i];
-      const tw = (Math.sin(time * sp.speed + sp.phase) + 1) * 0.5;
-      const sx = ox + (sp.x + Math.sin(time * 0.45 + sp.phase) * sp.driftX) * S;
-      const sy = oy + (sp.y + Math.cos(time * 0.38 + sp.phase) * sp.driftY) * S;
-      ctx.fillStyle = i % 3 === 0
-        ? `rgba(255, 200, 228, ${(0.18 + tw * 0.65).toFixed(2)})`
-        : `rgba(255, 250, 245, ${(0.14 + tw * 0.58).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, sp.r * (0.6 + tw * 0.6), 0, TAU);
-      ctx.fill();
-    }
 
     const sway = reduced.matches ? 0 : Math.sin(time * 0.95) * 0.012;
     const stemWire = smooth(0.3, 1.0, time) * (1 - smooth(3.6, 5.2, time) * 0.92);
     const stemSolid = smooth(0.9, 2.5, time);
 
-    // 2. Draw main stalk and branches
-    for (const s of stalks) {
-      const grow = smooth(s.growAt, s.growAt + 1.55, time);
-      drawStalk(s, grow, stemWire, stemSolid, sway, S, ox, oy);
+    for (const st of stalks) {
+      drawStalk(st, smooth(st.growAt, st.growAt + 1.55, time), stemWire, stemSolid, sway, S, ox, oy);
     }
-
-    // 3. Draw narrow leaves along central stalk
     for (const lf of leaves) {
-      const grow = smooth(lf.growAt, lf.growAt + 1.15, time);
-      drawLeaf(lf, grow, stemWire, stemSolid, sway, S, ox, oy);
+      drawLeaf(lf, smooth(lf.growAt, lf.growAt + 1.15, time), stemWire, stemSolid, sway, S, ox, oy);
     }
-
-    // 4. Draw closed apical bud at the very top of the main stalk
     const budGrow = smooth(1.9, 3.1, time);
     const budWire = smooth(1.9, 2.8, time) * (1 - smooth(4.5, 5.8, time) * 0.92);
     const budSolid = smooth(4.0, 5.5, time);
     const apex = quadPt(stalks[0], 1, sway);
     drawApexBud(ox + apex.x * S, oy + apex.y * S, S, budWire, budSolid, budGrow);
-
-    // 5. Draw the 3 Wireframe -> Stargazer Lily blooms!
-    for (const b of blooms) {
-      const st = stalks[b.stalkIdx];
-      const tip = quadPt(st, 1, sway);
-      drawStargazerLily(ox + tip.x * S, oy + tip.y * S, b, S, time);
+    for (const bl of blooms) {
+      const tip = quadPt(stalks[bl.stalkIdx], 1, sway);
+      drawStargazerLily(ox + tip.x * S, oy + tip.y * S, bl, S, time);
     }
 
-    // 6. Minimal botanical HUD
+    // ASCII conversion onto the visible canvas
+    const data = ctx.getImageData(0, 0, cols, rows).data;
+    out.clearRect(0, 0, width, height);
+    out.font = 'bold ' + fontSize + 'px Menlo, Consolas, "DejaVu Sans Mono", monospace';
+    out.textBaseline = 'top';
+    out.textAlign = 'left';
+
+    // twinkling stardust as characters
+    for (let i = 0; i < sparks.length; i++) {
+      const sp = sparks[i];
+      const tw = (Math.sin(time * sp.speed + sp.phase) + 1) * 0.5;
+      if (tw < 0.3) continue;
+      const sx = ox + (sp.x + Math.sin(time * 0.45 + sp.phase) * sp.driftX) * S;
+      const sy = oy + (sp.y + Math.cos(time * 0.38 + sp.phase) * sp.driftY) * S;
+      out.fillStyle = i % 3 === 0
+        ? 'rgba(255, 200, 228, ' + (0.2 + tw * 0.6).toFixed(2) + ')'
+        : 'rgba(255, 248, 240, ' + (0.15 + tw * 0.5).toFixed(2) + ')';
+      out.fillText(tw > 0.85 ? '*' : '·', sx, sy);
+    }
+
+    const rampMax = RAMP.length - 1;
+    for (let y = 0; y < rows; y++) {
+      const py = offsetY + y * cellH;
+      for (let x = 0; x < cols; x++) {
+        const idx = (y * cols + x) * 4;
+        const al = data[idx + 3];
+        if (al < 26) continue;
+        const r = data[idx], g = data[idx + 1], bb = data[idx + 2];
+        const lum = ((0.299 * r + 0.587 * g + 0.114 * bb) / 255) * (al / 255);
+        const jitter = (hash(x * 37 + y * 91 + Math.floor(time * 6) * 0.13) - 0.5) * 0.14;
+        const ci = clamp(Math.round((lum + jitter) * rampMax), 1, rampMax);
+        const k = 255 / Math.max(al, 1);
+        out.fillStyle = 'rgb(' + Math.min(255, Math.round(r * k * 1.08 + 8)) + ',' +
+          Math.min(255, Math.round(g * k * 1.08 + 8)) + ',' +
+          Math.min(255, Math.round(bb * k * 1.08 + 8)) + ')';
+        out.fillText(RAMP[ci], offsetX + x * cellW, py);
+      }
+    }
+
     drawHud(time);
   }
 
@@ -600,7 +616,18 @@
     height = Math.max(1, box.height);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    out.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    fontSize = clamp(Math.floor(Math.min(width / 80, height / 70)), 6, 11);
+    out.font = 'bold ' + fontSize + 'px Menlo, Consolas, "DejaVu Sans Mono", monospace';
+    cellW = out.measureText('M').width || fontSize * 0.6;
+    cellH = fontSize;
+    cols = Math.max(48, Math.floor(width / cellW));
+    rows = Math.max(44, Math.floor(height / cellH));
+    offsetX = (width - cols * cellW) * 0.5;
+    offsetY = (height - rows * cellH) * 0.5;
+    off.width = cols;
+    off.height = rows;
     render();
   }
 
