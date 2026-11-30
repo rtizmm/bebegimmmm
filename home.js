@@ -234,6 +234,21 @@
         }
         svg.append(svgNode('circle',{cx:x1,cy:y1,r:2.1,fill:'#ffdf78'}));
       });
+    }else if(type==='lilium'){
+      svg.append(svgNode('path',{d:'M160,174 L160,44',fill:'none',stroke:'#4ea654','stroke-width':2}));
+      for(let i=0;i<5;i++){
+        const y=154-i*18,s=i%2?1:-1;
+        svg.append(svgNode('path',{d:`M160,${y} Q${160+s*22},${y-9} ${160+s*36},${y+3}`,fill:'none',stroke:'#62bf68','stroke-width':1.3}));
+      }
+      [[138,76,22,-.25],[180,92,26,.18],[144,120,21,-.12]].forEach(([fx,fy,r,rot])=>{
+        for(let p=0;p<6;p++){
+          const a=rot+p*TAU/6,px=fx+Math.cos(a)*r,py=fy+Math.sin(a)*r,nx=-Math.sin(a)*r*.36,ny=Math.cos(a)*r*.36;
+          svg.append(svgNode('path',{d:`M${fx},${fy} Q${(fx+px)/2+nx},${(fy+py)/2+ny} ${px},${py} Q${(fx+px)/2-nx},${(fy+py)/2-ny} ${fx},${fy}`,fill:'rgba(255,235,244,.32)',stroke:'#f7a6ca','stroke-width':.85}));
+        }
+        svg.append(svgNode('circle',{cx:fx,cy:fy,r:4.5,fill:'#df3f84',opacity:.75}));
+        svg.append(svgNode('circle',{cx:fx,cy:fy,r:1.8,fill:'#e8964e'}));
+      });
+      svg.append(svgNode('ellipse',{cx:160,cy:38,rx:4.5,ry:9,fill:'rgba(235,112,164,.55)',stroke:'#a4de88','stroke-width':.8}));
     }else{
       for(let i=0;i<42;i++){
         const points=Array.from({length:6},(_,j)=>{const t=j*4*Math.PI/5+i*.03,r=18+i*1.4;return{x:160+Math.cos(t)*r,y:95+Math.sin(t)*r};});previewPath(svg,points,`hsla(${i*7+10},65%,70%,.5)`,.55);

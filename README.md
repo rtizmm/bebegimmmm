@@ -11,6 +11,7 @@ Emir ve Nazlı için 2. ay sayfası ve animasyon koleksiyonu. GitHub Pages üzer
 - `zambak.html` & `ascii-lilies.js`: 2. ay sürprizi — ASCII karakterlerinden büyüyüp açan pembe zambak buketi.
 - `yuzuk.html` & `ascii-ring.js`: bordo kadife kutuda açılan pembe altın ve pırlanta ASCII yüzük.
 - `buket.html` & `ascii-bouquet.js`: yıldızlı gökyüzü altında ASCII karakterlerinden açan rengarenk zambak buketi.
+- `lilium.html` & `lilium-bloom.js`: 3B çizgi kafesten pembe-beyaz Lilium Orientalis zambaklarına açılan animasyon.
 - `scene-audio.js` & `sarkimiz.mp3`: video sahnelerinde döngüyle çalan arka plan şarkısı.
 - Diğer HTML dosyaları: mevcut sürprizlerin bağımsız sayfaları.
 - `navigation.css`: animasyon sayfalarının ortak menü stili.
