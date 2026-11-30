@@ -19,6 +19,23 @@
     noteIndex = (noteIndex + 1) % notes.length;
     $('#daily-note').textContent = notes[noteIndex];
   });
+  const startDate = new Date('2026-09-20T00:00:00+03:00').getTime();
+  function updateCounter() {
+    const daysEl = $('#cnt-days');
+    if (!daysEl) return;
+    const diff = Math.max(0, Date.now() - startDate);
+    const totalSecs = Math.floor(diff / 1000);
+    const days = Math.floor(totalSecs / 86400);
+    const hours = Math.floor((totalSecs % 86400) / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+    daysEl.textContent = String(days);
+    $('#cnt-hours').textContent = String(hours).padStart(2, '0');
+    $('#cnt-mins').textContent = String(mins).padStart(2, '0');
+    $('#cnt-secs').textContent = String(secs).padStart(2, '0');
+  }
+  updateCounter();
+  setInterval(updateCounter, 1000);
   letterTrigger.addEventListener('click', () => { letter.showModal(); sync(); });
   $('.close-letter').addEventListener('click', () => letter.close());
   letter.addEventListener('click', event => {
@@ -200,6 +217,23 @@
         svg.append(svgNode('circle',{cx:fx,cy:fy,r:2.3,fill:'#f5d07a'}));
       });
       svg.append(svgNode('text',{x:102,y:62,fill:'#ffd65c','font-size':7,'font-family':'monospace'},'=%'));
+    }else if(type==='ring'){
+      svg.append(svgNode('polygon',{points:'106,102 214,102 204,158 116,158',fill:'rgba(140,34,76,.35)',stroke:'#d49580','stroke-width':1,'stroke-dasharray':'3 2'}));
+      svg.append(svgNode('polygon',{points:'114,40 206,40 214,102 106,102',fill:'rgba(98,20,52,.25)',stroke:'#c78772','stroke-width':.9,'stroke-dasharray':'2 2'}));
+      svg.append(svgNode('circle',{cx:160,cy:103,r:24,fill:'none',stroke:'#f0b999','stroke-width':3.4}));
+      svg.append(svgNode('polygon',{points:'160,60 176,72 169,84 151,84 144,72',fill:'rgba(210,242,255,.38)',stroke:'#f7e8ff','stroke-width':1.1}));
+      svg.append(svgNode('text',{x:156,y:54,fill:'#ffdbf2','font-size':11,'font-family':'monospace'},'✦'));
+      svg.append(svgNode('text',{x:184,y:74,fill:'#b8f0ff','font-size':9,'font-family':'monospace'},'+'));
+    }else if(type==='bouquet'){
+      for(let i=0;i<18;i++)svg.append(svgNode('circle',{cx:seed(i+40)*300+10,cy:seed(i+180)*165+10,r:.7,fill:'#ece6ff',opacity:.55}));
+      [[160,174,132,126,118,86,'#f26d44'],[160,174,148,118,142,56,'#e0243c'],[160,174,164,116,166,46,'#f2b705'],[160,174,180,122,196,68,'#bf5ae0'],[160,174,192,136,210,104,'#e33b9c'],[160,174,158,128,158,92,'#f7d0df']].forEach(([x0,y0,cx,cy,x1,y1,col])=>{
+        svg.append(svgNode('path',{d:`M${x0},${y0} Q${cx},${cy} ${x1},${y1}`,fill:'none',stroke:'#62aa36','stroke-width':1.4,'stroke-dasharray':'2 2'}));
+        for(let p=0;p<6;p++){
+          const a=p*TAU/6,px=x1+Math.cos(a)*18,py=y1+Math.sin(a)*18,nx=-Math.sin(a)*6,ny=Math.cos(a)*6;
+          svg.append(svgNode('path',{d:`M${x1},${y1} Q${(x1+px)/2+nx},${(y1+py)/2+ny} ${px},${py} Q${(x1+px)/2-nx},${(y1+py)/2-ny} ${x1},${y1}`,fill:col+'40',stroke:col,'stroke-width':.8,'stroke-dasharray':'2 1.4'}));
+        }
+        svg.append(svgNode('circle',{cx:x1,cy:y1,r:2.1,fill:'#ffdf78'}));
+      });
     }else{
       for(let i=0;i<42;i++){
         const points=Array.from({length:6},(_,j)=>{const t=j*4*Math.PI/5+i*.03,r=18+i*1.4;return{x:160+Math.cos(t)*r,y:95+Math.sin(t)*r};});previewPath(svg,points,`hsla(${i*7+10},65%,70%,.5)`,.55);

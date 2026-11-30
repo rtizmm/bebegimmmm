@@ -4,11 +4,14 @@ Emir ve Nazlı için 2. ay sayfası ve animasyon koleksiyonu. GitHub Pages üzer
 
 ## Dosyalar
 
-- `index.html`: 2. ay ana sayfası, hikâye bölümü, galeri ve mektup.
+- `index.html`: 2. ay ana sayfası, 20 Eylül 2026'dan beri canlı sayaç, hikâye bölümü, galeri ve mektup.
 - `home.css`: ana sayfanın masaüstü ve telefon tasarımı.
-- `home.js`: dört parçacık şekli, renkler, galeri filtreleri ve küçük notlar.
+- `home.js`: dört parçacık şekli, renkler, galeri filtreleri, canlı sayaç ve küçük notlar.
 - `yazilardan-kalp.html`: önceki ana sayfadaki 25 dilde kalp.
 - `zambak.html` & `ascii-lilies.js`: 2. ay sürprizi — ASCII karakterlerinden büyüyüp açan pembe zambak buketi.
+- `yuzuk.html` & `ascii-ring.js`: bordo kadife kutuda açılan pembe altın ve pırlanta ASCII yüzük.
+- `buket.html` & `ascii-bouquet.js`: yıldızlı gökyüzü altında ASCII karakterlerinden açan rengarenk zambak buketi.
+- `scene-audio.js` & `sarkimiz.mp3`: video sahnelerinde döngüyle çalan arka plan şarkısı.
 - Diğer HTML dosyaları: mevcut sürprizlerin bağımsız sayfaları.
 - `navigation.css`: animasyon sayfalarının ortak menü stili.
 
