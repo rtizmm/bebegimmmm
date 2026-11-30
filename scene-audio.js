@@ -24,16 +24,25 @@
     btn.textContent = playing ? '♪ Müzik açık' : '♪ Müziği aç';
   }
 
+  function clearUnlock() {
+    document.removeEventListener('pointerdown', unlock);
+    document.removeEventListener('keydown', unlock);
+  }
+
   function tryPlay() {
     if (userMuted || !audio.paused) return;
     const p = audio.play();
     if (p && typeof p.then === 'function') {
-      p.then(updateUI).catch(updateUI);
+      p.then(() => {
+        clearUnlock();
+        updateUI();
+      }).catch(updateUI);
     }
   }
 
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
+    clearUnlock();
     if (audio.paused) {
       userMuted = false;
       audio.play().then(updateUI).catch(updateUI);
@@ -44,15 +53,13 @@
     }
   });
 
-  // Autoplay immediately if browser allows; otherwise start smoothly on first interaction.
-  tryPlay();
-  const unlock = () => {
+  // Ignore pointerdown on the toggle button itself so it never races with click!
+  function unlock(e) {
+    if (e && e.target && (e.target === btn || btn.contains(e.target))) return;
     tryPlay();
-    if (!audio.paused) {
-      document.removeEventListener('pointerdown', unlock);
-      document.removeEventListener('keydown', unlock);
-    }
-  };
+  }
+
+  tryPlay();
   document.addEventListener('pointerdown', unlock, { passive: true });
   document.addEventListener('keydown', unlock, { passive: true });
   audio.addEventListener('play', updateUI);

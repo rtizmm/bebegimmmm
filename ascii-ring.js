@@ -41,12 +41,12 @@
   };
 
   // Materials:
-  // 0 = Velvet box exterior (deep rose-burgundy)
+  // 0 = Velvet box exterior (royal burgundy-rose)
   // 1 = Rose-gold trim along box seams
-  // 2 = Velvet interior cushion (rich crimson-plum)
-  // 3 = Rose-gold ring band & prongs
-  // 4 = Brilliant-cut diamond (icy crystal + rainbow prismatic dispersion)
-  // 5 = Soft floating aura / lid engraving heart
+  // 2 = Plush velvet interior cushion (crimson-plum)
+  // 3 = Rose-gold ring band & 4 prongs
+  // 4 = Brilliant-cut solitaire diamond (icy crystal + rainbow fire)
+  // 5 = Glowing rose heart inside the open lid
 
   const basePoints = [];
   const lidPoints = [];
@@ -85,16 +85,16 @@
 
   function buildGeometry() {
     // 1. Lower velvet ring box
-    addBox(basePoints, -0.78, -0.52, -0.72, 0.78, 0.02, 0.72, 0.068, 0, true, false);
+    addBox(basePoints, -0.78, -0.50, -0.70, 0.78, 0.02, 0.70, 0.058, 0, true, false);
 
     // 2. Plush curved velvet cushion inside the base
-    for (let i = 0; i <= 20; i++) {
-      const x = -0.68 + (1.36 * i) / 20;
-      for (let j = 0; j <= 18; j++) {
-        const z = -0.62 + (1.24 * j) / 18;
-        const y = -0.02 + 0.08 * Math.sin((Math.PI * Math.abs(z)) / 0.62);
+    for (let i = 0; i <= 24; i++) {
+      const x = -0.68 + (1.36 * i) / 24;
+      for (let j = 0; j <= 20; j++) {
+        const z = -0.60 + (1.20 * j) / 20;
+        const y = -0.02 + 0.08 * Math.sin((Math.PI * Math.abs(z)) / 0.60);
         const ny = 1;
-        const nz = ((0.08 * Math.PI) / 0.62) * Math.cos((Math.PI * Math.abs(z)) / 0.62) * (z >= 0 ? -1 : 1);
+        const nz = ((0.08 * Math.PI) / 0.60) * Math.cos((Math.PI * Math.abs(z)) / 0.60) * (z >= 0 ? -1 : 1);
         const nl = Math.hypot(ny, nz);
         basePoints.push({
           x, y, z,
@@ -105,17 +105,17 @@
       }
     }
 
-    // 3. Hinged upper velvet lid (hinge along y = 0.02, z = -0.72)
-    addBox(lidPoints, -0.78, 0.02, -0.72, 0.78, 0.44, 0.72, 0.07, 0, false, true);
+    // 3. Hinged upper velvet lid (hinge along y = 0.02, z = -0.70)
+    addBox(lidPoints, -0.78, 0.02, -0.70, 0.78, 0.42, 0.70, 0.06, 0, false, true);
 
-    // Tiny heart motif inside the lid ceiling (revealed when opened)
-    for (let i = 0; i < 42; i++) {
-      const t = (i / 42) * TAU;
-      const hx = (16 * Math.sin(t) ** 3) / 68;
-      const hz = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 68;
+    // Glowing heart motif on the inner lid lining (faces viewer when lid swings up & back!)
+    for (let i = 0; i < 48; i++) {
+      const t = (i / 48) * TAU;
+      const hx = (16 * Math.sin(t) ** 3) / 56;
+      const hz = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 56;
       lidPoints.push({
         x: hx,
-        y: 0.40,
+        y: 0.36,
         z: hz,
         nx: 0, ny: -1, nz: 0,
         mat: 5,
@@ -123,12 +123,12 @@
       });
     }
 
-    // 4. Rose-gold ring band
-    const R = 0.34;
-    const r = 0.056;
-    const cy = 0.24;
-    const nu = 76;
-    const nv = 14;
+    // 4. Prominent Rose-Gold Ring Band (facing viewer cleanly in the XY plane!)
+    const R = 0.37;
+    const r = 0.068;
+    const cy = 0.27;
+    const nu = 96;
+    const nv = 18;
     for (let i = 0; i < nu; i++) {
       const u = (i / nu) * TAU;
       const cu = Math.cos(u), su = Math.sin(u);
@@ -149,21 +149,21 @@
     }
 
     // 5. Four delicate rose-gold prongs cradling the diamond
-    const girdleY = cy + R + 0.14;
-    const girdleR = 0.205;
+    const girdleY = cy + R + 0.16;
+    const girdleR = 0.23;
     for (let k = 0; k < 4; k++) {
       const ang = ((k + 0.5) * TAU) / 4;
       const ca = Math.cos(ang), sa = Math.sin(ang);
-      for (let s = 0; s <= 12; s++) {
-        const f = s / 12;
-        const pr = 0.08 + f * (girdleR + 0.025 - 0.08);
-        const py = cy + R - 0.02 + f * (girdleY + 0.075 - (cy + R - 0.02));
+      for (let s = 0; s <= 14; s++) {
+        const f = s / 14;
+        const pr = 0.09 + f * (girdleR + 0.025 - 0.09);
+        const py = cy + R - 0.02 + f * (girdleY + 0.085 - (cy + R - 0.02));
         for (let a = 0; a < 5; a++) {
           const oa = (a / 5) * TAU;
           basePoints.push({
-            x: pr * ca + Math.cos(oa) * 0.017,
+            x: pr * ca + Math.cos(oa) * 0.02,
             y: py,
-            z: pr * sa + Math.sin(oa) * 0.017,
+            z: pr * sa + Math.sin(oa) * 0.02,
             nx: ca, ny: 0.25, nz: sa,
             mat: 3,
             phase: k * 1.5 + s * 0.3
@@ -173,8 +173,8 @@
     }
 
     // 6. Brilliant-cut Solitaire Diamond (pavilion + crown + table)
-    const tableY = girdleY + 0.085;
-    const tableR = 0.125;
+    const tableY = girdleY + 0.095;
+    const tableR = 0.14;
     const culetY = cy + R + 0.01;
     const facets = 16;
 
@@ -225,16 +225,16 @@
 
     [basePoints, lidPoints].forEach((arr) => {
       arr.forEach((p, idx) => {
-        p.sx = (hash(idx * 17.3 + p.mat * 5) - 0.5) * 3.8;
-        p.sy = (hash(idx * 31.1 + p.mat * 9) - 0.5) * 3.4;
-        p.sz = (hash(idx * 47.9 + p.mat * 13) - 0.5) * 3.8;
+        p.sx = (hash(idx * 17.3 + p.mat * 5) - 0.5) * 3.6;
+        p.sy = (hash(idx * 31.1 + p.mat * 9) - 0.5) * 3.2;
+        p.sz = (hash(idx * 47.9 + p.mat * 13) - 0.5) * 3.6;
       });
     });
   }
 
   buildGeometry();
 
-  const stars = Array.from({ length: 45 }, (_, i) => ({
+  const stars = Array.from({ length: 55 }, (_, i) => ({
     x: hash(i * 19 + 1),
     y: hash(i * 37 + 3),
     phase: hash(i * 53 + 7) * TAU,
@@ -243,67 +243,73 @@
 
   function shadeColor(mat, diff, spec, phase, t) {
     if (mat === 0) {
-      const b = 0.14 + 0.58 * diff + 0.24 * spec;
+      // Rich luminous burgundy-rose velvet box (clearly readable against dark bg)
+      const b = 0.28 + 0.58 * diff + 0.28 * spec;
       return {
-        r: clamp(Math.round(78 + b * 145), 36, 235),
-        g: clamp(Math.round(16 + b * 48), 10, 95),
-        b: clamp(Math.round(44 + b * 88), 24, 155),
-        lum: clamp(b * 0.85, 0.12, 0.95)
+        r: clamp(Math.round(112 + b * 138), 72, 248),
+        g: clamp(Math.round(30 + b * 66), 20, 125),
+        b: clamp(Math.round(68 + b * 102), 45, 185),
+        lum: clamp(b * 0.9, 0.22, 0.96)
       };
     }
     if (mat === 1) {
-      const b = 0.35 + 0.5 * diff + 0.45 * spec;
+      // Bright rose-gold seam trim
+      const b = 0.45 + 0.48 * diff + 0.48 * spec;
       return {
-        r: clamp(Math.round(185 + b * 70), 140, 255),
-        g: clamp(Math.round(125 + b * 90), 90, 228),
-        b: clamp(Math.round(108 + b * 82), 75, 205),
-        lum: clamp(b * 0.9, 0.35, 1)
+        r: clamp(Math.round(215 + b * 40), 175, 255),
+        g: clamp(Math.round(158 + b * 78), 120, 240),
+        b: clamp(Math.round(135 + b * 75), 98, 222),
+        lum: clamp(b * 0.95, 0.48, 1)
       };
     }
     if (mat === 2) {
-      const b = 0.16 + 0.55 * diff + 0.2 * spec;
+      // Plush crimson-rose velvet cushion
+      const b = 0.24 + 0.56 * diff + 0.24 * spec;
       return {
-        r: clamp(Math.round(92 + b * 135), 45, 235),
-        g: clamp(Math.round(22 + b * 55), 14, 102),
-        b: clamp(Math.round(54 + b * 88), 32, 165),
-        lum: clamp(b * 0.82, 0.16, 0.92)
+        r: clamp(Math.round(118 + b * 128), 70, 246),
+        g: clamp(Math.round(34 + b * 64), 22, 122),
+        b: clamp(Math.round(72 + b * 96), 46, 182),
+        lum: clamp(b * 0.88, 0.24, 0.94)
       };
     }
     if (mat === 3) {
-      const shine = Math.pow(spec, 1.4);
-      const b = 0.32 + 0.55 * diff + 0.72 * shine;
+      // Gleaming champagne / rose-gold ring band & prongs
+      const shine = Math.pow(spec, 1.3);
+      const b = 0.48 + 0.48 * diff + 0.72 * shine;
       return {
-        r: clamp(Math.round(205 + b * 50), 165, 255),
-        g: clamp(Math.round(145 + b * 88), 110, 244),
-        b: clamp(Math.round(115 + b * 96), 88, 232),
-        lum: clamp(b * 0.95, 0.38, 1)
+        r: clamp(Math.round(225 + b * 30), 195, 255),
+        g: clamp(Math.round(172 + b * 75), 140, 248),
+        b: clamp(Math.round(138 + b * 90), 108, 236),
+        lum: clamp(b, 0.55, 1)
       };
     }
     if (mat === 5) {
-      const pulse = 0.75 + 0.25 * Math.sin(t * 2.6 + phase);
+      // Soft glowing pink heart inside the lid
+      const pulse = 0.78 + 0.22 * Math.sin(t * 2.8 + phase);
       return {
         r: 255,
-        g: Math.round(165 * pulse + 40),
-        b: Math.round(205 * pulse + 30),
-        lum: 0.95
+        g: Math.round(155 * pulse + 55),
+        b: Math.round(200 * pulse + 40),
+        lum: 0.98
       };
     }
+    // mat === 4: Brilliant-cut Diamond with prismatic fire
     const glint = Math.pow(Math.max(0, Math.sin(t * 3.8 + phase * 2.1)), 6);
     const fire = Math.sin(t * 2.4 + phase * 3.0);
-    const b = clamp(0.45 + 0.45 * diff + 0.85 * spec + 0.65 * glint, 0.4, 1.35);
-    let r = 215 + b * 40;
-    let g = 232 + b * 28;
+    const b = clamp(0.55 + 0.42 * diff + 0.85 * spec + 0.65 * glint, 0.5, 1.38);
+    let r = 222 + b * 33;
+    let g = 238 + b * 22;
     let bl = 255;
-    if (glint > 0.35) {
-      if (fire > 0.33) { r = 255; g = 188; bl = 236; }
-      else if (fire < -0.33) { r = 165; g = 242; bl = 255; }
-      else { r = 255; g = 246; bl = 205; }
+    if (glint > 0.32) {
+      if (fire > 0.33) { r = 255; g = 185; bl = 238; }
+      else if (fire < -0.33) { r = 158; g = 245; bl = 255; }
+      else { r = 255; g = 246; bl = 198; }
     }
     return {
-      r: clamp(Math.round(r), 160, 255),
-      g: clamp(Math.round(g), 180, 255),
-      b: clamp(Math.round(bl), 200, 255),
-      lum: clamp(b, 0.45, 1),
+      r: clamp(Math.round(r), 175, 255),
+      g: clamp(Math.round(g), 192, 255),
+      b: clamp(Math.round(bl), 210, 255),
+      lum: clamp(b, 0.55, 1),
       glint
     };
   }
@@ -317,29 +323,31 @@
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const tw = (Math.sin(time * s.speed + s.phase) + 1) * 0.5;
-      if (tw < 0.35) continue;
-      ctx.fillStyle = `rgba(240, 195, 222, ${(tw * 0.35).toFixed(2)})`;
+      if (tw < 0.3) continue;
+      ctx.fillStyle = `rgba(244, 204, 228, ${(tw * 0.42).toFixed(2)})`;
       ctx.fillText(tw > 0.82 ? '+' : '·', s.x * width, s.y * height);
     }
 
-    const assemble = ease(time / 1.9);
-    const wiggle = time > 2.0 && time < 2.55 ? 4 * Math.sin(((time - 2.0) / 0.55) * Math.PI) : 0;
-    const swing = 104 * ease((time - 2.45) / 2.0);
-    const settle = time > 4.45 ? -4.5 * Math.sin(clamp((time - 4.45) / 0.7, 0, 1) * Math.PI) : 0;
+    const assemble = ease(time / 1.8);
+    const wiggle = time > 1.9 && time < 2.45 ? 4 * Math.sin(((time - 1.9) / 0.55) * Math.PI) : 0;
+    const swing = 102 * ease((time - 2.35) / 1.95);
+    const settle = time > 4.3 ? -4.5 * Math.sin(clamp((time - 4.3) / 0.65, 0, 1) * Math.PI) : 0;
+    // POSITIVE hinge angle swings front (+z) UPWARD (+y) and BACKWARD (-z) cleanly behind the ring!
     const lidAngle = ((wiggle + swing + settle) * Math.PI) / 180;
     const lidCos = Math.cos(lidAngle);
     const lidSin = Math.sin(lidAngle);
 
-    const yawDeg = reduced.matches ? 22 : (26 * Math.sin((TAU * time) / 11) + time * 14);
+    // Keep camera smoothly showcasing the front 3/4 view so the circular ring & open lid always shine!
+    const yawDeg = reduced.matches ? 24 : (28 * Math.sin(time * 0.58 + 0.55) + 6 * Math.sin(time * 0.25));
     const yaw = (yawDeg * Math.PI) / 180;
-    const pitch = ((24 - 7 * ease((time - 3.6) / 3.2)) * Math.PI) / 180;
-    const zoom = 1.0 + 0.34 * ease((time - 3.8) / 3.5);
+    const pitch = ((22 - 7 * ease((time - 3.4) / 2.8)) * Math.PI) / 180;
+    const zoom = 1.02 + 0.26 * ease((time - 3.5) / 3.0);
 
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
     const cpitch = Math.cos(pitch), spitch = Math.sin(pitch);
 
-    const l1x = -0.45, l1y = 0.72, l1z = 0.53;
-    const l2x = Math.cos(time * 0.8) * 0.65, l2y = 0.55, l2z = Math.sin(time * 0.8) * 0.65;
+    const l1x = -0.35, l1y = 0.68, l1z = 0.64;
+    const l2x = Math.cos(time * 0.9) * 0.62, l2y = 0.52, l2z = 0.58;
 
     const zBuf = new Float32Array(cols * rows);
     zBuf.fill(-1e9);
@@ -348,8 +356,10 @@
     const glints = [];
 
     const camDist = 3.55;
-    const scaleX = cols * 0.84 * zoom;
-    const scaleY = rows * 0.86 * zoom * (cellW / cellH) * 1.15;
+    // Aspect-true projection: scaleX in cells, scaleY in cells scaled by (cellW / cellH) so spheres/rings are perfectly round!
+    const unitPx = Math.min(width, height) * 0.82 * zoom;
+    const scaleX = unitPx / cellW;
+    const scaleY = unitPx / cellH;
     const rampMax = RAMP.length - 1;
 
     function projectSet(arr, isLid) {
@@ -362,13 +372,15 @@
         let ny = p.ny;
         let nz = p.nz;
 
+        // Hinge lid UPWARD around (y = 0.02, z = -0.70):
+        // At lidAngle = +90deg, front point (hy=0, hz=+1.4) moves to (hy=+1.4, hz=0) -> UP!
         if (isLid && lidAngle > 0.0001) {
           const hy = y - 0.02;
-          const hz = z + 0.72;
-          y = 0.02 + hy * lidCos - hz * lidSin;
-          z = -0.72 + hy * lidSin + hz * lidCos;
-          const nny = ny * lidCos - nz * lidSin;
-          const nnz = ny * lidSin + nz * lidCos;
+          const hz = z + 0.70;
+          y = 0.02 + hy * lidCos + hz * lidSin;
+          z = -0.70 - hy * lidSin + hz * lidCos;
+          const nny = ny * lidCos + nz * lidSin;
+          const nnz = -ny * lidSin + nz * lidCos;
           ny = nny;
           nz = nnz;
         }
@@ -380,8 +392,10 @@
           z += p.sz * k;
         }
 
-        y -= 0.08 * ease((time - 2.6) / 2.2);
+        // Smoothly recenter slightly downward as the lid opens tall above the box
+        y -= 0.24 * ease((time - 2.35) / 2.0);
 
+        // Rotate by yaw (around Y) then pitch (around X)
         const rx = x * cyaw + z * syaw;
         const rz1 = -x * syaw + z * cyaw;
         const ry = y * cpitch - rz1 * spitch;
@@ -397,7 +411,7 @@
         const inv = 1 / depth;
 
         const sx = Math.round(cols * 0.5 + rx * scaleX * inv);
-        const sy = Math.round(rows * 0.54 - ry * scaleY * inv);
+        const sy = Math.round(rows * 0.58 - ry * scaleY * inv);
         if (sx < 0 || sx >= cols || sy < 0 || sy >= rows) continue;
 
         const idx = sy * cols + sx;
@@ -406,18 +420,18 @@
 
         const d1 = Math.max(0, rnx * l1x + rny * l1y + rnz * l1z);
         const d2 = Math.max(0, rnx * l2x + rny * l2y + rnz * l2z);
-        const diff = clamp(d1 * 0.78 + d2 * 0.42, 0, 1);
+        const diff = clamp(d1 * 0.78 + d2 * 0.45, 0, 1);
 
         const hx = l1x, hy = l1y, hz = l1z + 1;
         const hl = Math.hypot(hx, hy, hz) || 1;
-        const spec = Math.pow(Math.max(0, (rnx * hx + rny * hy + rnz * hz) / hl), p.mat === 4 ? 14 : 7);
+        const spec = Math.pow(Math.max(0, (rnx * hx + rny * hy + rnz * hz) / hl), p.mat === 4 ? 14 : 6);
 
         const c = shadeColor(p.mat, diff, spec, p.phase, time);
         const ci = clamp(Math.round(c.lum * rampMax), 1, rampMax);
-        chBuf[idx] = p.mat === 5 ? '♡' : (p.mat === 4 && c.glint > 0.72 ? SPARK[i % SPARK.length] : RAMP[ci]);
+        chBuf[idx] = p.mat === 5 ? '♡' : (p.mat === 4 && c.glint > 0.7 ? SPARK[i % SPARK.length] : RAMP[ci]);
         colBuf[idx] = `rgb(${c.r},${c.g},${c.b})`;
 
-        if (p.mat === 4 && c.glint > 0.85 && glints.length < 7 && assemble > 0.95 && lidAngle > 0.4) {
+        if (p.mat === 4 && c.glint > 0.84 && glints.length < 7 && assemble > 0.95 && lidAngle > 0.4) {
           glints.push({ sx, sy, r: c.r, g: c.g, b: c.b });
         }
       }
@@ -441,9 +455,9 @@
       const g = glints[i];
       const gx = offsetX + g.sx * cellW;
       const gy = offsetY + g.sy * cellH;
-      ctx.fillStyle = `rgba(${g.r},${g.g},${g.b},0.85)`;
+      ctx.fillStyle = `rgba(${g.r},${g.g},${g.b},0.9)`;
       ctx.fillText('✦', gx, gy);
-      ctx.fillStyle = `rgba(${g.r},${g.g},${g.b},0.42)`;
+      ctx.fillStyle = `rgba(${g.r},${g.g},${g.b},0.48)`;
       ctx.fillText('─', gx - cellW, gy);
       ctx.fillText('─', gx + cellW, gy);
       ctx.fillText('│', gx, gy - cellH);
@@ -487,10 +501,10 @@
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    fontSize = clamp(Math.floor(Math.min(width / 62, height / 52)), 7, 11);
+    fontSize = clamp(Math.floor(Math.min(width / 56, height / 48)), 7, 11);
     ctx.font = `bold ${fontSize}px Menlo, Consolas, "DejaVu Sans Mono", monospace`;
     cellW = ctx.measureText('M').width || fontSize * 0.6;
-    cellH = fontSize * 1.04;
+    cellH = fontSize * 1.02;
 
     cols = Math.max(54, Math.floor(width / cellW));
     rows = Math.max(38, Math.floor(height / cellH));

@@ -20,7 +20,7 @@
   let width = 1;
   let height = 1;
   let cols = 80;
-  let rows = 70;
+  let rows = 60;
   let cellW = 6;
   let cellH = 8;
   let fontSize = 8;
@@ -42,27 +42,24 @@
     return x - Math.floor(x);
   };
 
-  // Bouquet architecture: stems, leaves, open lilies, and buds (normalized 0..1 coordinates).
+  // Bouquet architecture (normalized square 0..1 space, rendered aspect-true!)
   const stems = [
-    // Main blooming stems
-    { bx: 0.49, by: 0.94, cx: 0.34, cy: 0.66, tx: 0.25, ty: 0.44, growAt: 0.0, bloom: 'lily', bloomAt: 2.7, size: 0.145, rot: -0.35, tilt: 0.86, hue: 0, phase: 0.4 },
-    { bx: 0.50, by: 0.94, cx: 0.43, cy: 0.58, tx: 0.38, ty: 0.27, growAt: 0.15, bloom: 'lily', bloomAt: 2.9, size: 0.155, rot: -0.15, tilt: 0.92, hue: 1, phase: 1.2 },
-    { bx: 0.50, by: 0.94, cx: 0.51, cy: 0.52, tx: 0.51, ty: 0.20, growAt: 0.1, bloom: 'lily', bloomAt: 3.1, size: 0.15, rot: 0.1, tilt: 0.9, hue: 2, phase: 2.0 },
-    { bx: 0.51, by: 0.94, cx: 0.61, cy: 0.56, tx: 0.68, ty: 0.32, growAt: 0.2, bloom: 'lily', bloomAt: 3.25, size: 0.155, rot: 0.38, tilt: 0.88, hue: 0, phase: 2.9 },
-    { bx: 0.52, by: 0.94, cx: 0.66, cy: 0.68, tx: 0.76, ty: 0.50, growAt: 0.25, bloom: 'lily', bloomAt: 3.5, size: 0.148, rot: 0.55, tilt: 0.85, hue: 1, phase: 3.7 },
-    { bx: 0.49, by: 0.94, cx: 0.47, cy: 0.68, tx: 0.47, ty: 0.47, growAt: 0.18, bloom: 'lily', bloomAt: 3.35, size: 0.165, rot: 0.05, tilt: 0.96, hue: 2, phase: 4.5 },
-    { bx: 0.51, by: 0.94, cx: 0.58, cy: 0.72, tx: 0.61, ty: 0.56, growAt: 0.3, bloom: 'lily', bloomAt: 3.7, size: 0.145, rot: 0.28, tilt: 0.9, hue: 0, phase: 5.2 },
-    { bx: 0.48, by: 0.94, cx: 0.38, cy: 0.75, tx: 0.34, ty: 0.60, growAt: 0.32, bloom: 'lily', bloomAt: 3.85, size: 0.135, rot: -0.42, tilt: 0.88, hue: 1, phase: 0.9 },
+    { bx: 0.49, by: 0.94, cx: 0.34, cy: 0.66, tx: 0.25, ty: 0.44, growAt: 0.0, bloom: 'lily', bloomAt: 2.5, size: 0.145, rot: -0.35, tilt: 0.88, hue: 0, phase: 0.4 },
+    { bx: 0.50, by: 0.94, cx: 0.43, cy: 0.58, tx: 0.38, ty: 0.27, growAt: 0.15, bloom: 'lily', bloomAt: 2.7, size: 0.155, rot: -0.15, tilt: 0.92, hue: 1, phase: 1.2 },
+    { bx: 0.50, by: 0.94, cx: 0.51, cy: 0.52, tx: 0.51, ty: 0.20, growAt: 0.1, bloom: 'lily', bloomAt: 2.85, size: 0.152, rot: 0.1, tilt: 0.92, hue: 2, phase: 2.0 },
+    { bx: 0.51, by: 0.94, cx: 0.61, cy: 0.56, tx: 0.68, ty: 0.32, growAt: 0.2, bloom: 'lily', bloomAt: 3.0, size: 0.155, rot: 0.38, tilt: 0.90, hue: 0, phase: 2.9 },
+    { bx: 0.52, by: 0.94, cx: 0.66, cy: 0.68, tx: 0.76, ty: 0.50, growAt: 0.25, bloom: 'lily', bloomAt: 3.2, size: 0.148, rot: 0.55, tilt: 0.88, hue: 1, phase: 3.7 },
+    { bx: 0.49, by: 0.94, cx: 0.47, cy: 0.68, tx: 0.47, ty: 0.47, growAt: 0.18, bloom: 'lily', bloomAt: 3.1, size: 0.165, rot: 0.05, tilt: 0.96, hue: 2, phase: 4.5 },
+    { bx: 0.51, by: 0.94, cx: 0.58, cy: 0.72, tx: 0.61, ty: 0.56, growAt: 0.3, bloom: 'lily', bloomAt: 3.4, size: 0.145, rot: 0.28, tilt: 0.92, hue: 0, phase: 5.2 },
+    { bx: 0.48, by: 0.94, cx: 0.38, cy: 0.75, tx: 0.34, ty: 0.60, growAt: 0.32, bloom: 'lily', bloomAt: 3.55, size: 0.138, rot: -0.42, tilt: 0.90, hue: 1, phase: 0.9 },
 
-    // Buds and secondary shoots for lush fullness
-    { bx: 0.50, by: 0.94, cx: 0.45, cy: 0.48, tx: 0.43, ty: 0.15, growAt: 0.35, bloom: 'bud', bloomAt: 2.5, size: 0.055, rot: -0.25, tilt: 1, hue: 0, phase: 1.7 },
-    { bx: 0.51, by: 0.94, cx: 0.57, cy: 0.48, tx: 0.61, ty: 0.18, growAt: 0.4, bloom: 'bud', bloomAt: 2.6, size: 0.058, rot: 0.32, tilt: 1, hue: 1, phase: 2.5 },
-    { bx: 0.48, by: 0.94, cx: 0.32, cy: 0.60, tx: 0.23, ty: 0.33, growAt: 0.42, bloom: 'bud', bloomAt: 2.8, size: 0.052, rot: -0.58, tilt: 1, hue: 2, phase: 3.3 },
-    { bx: 0.52, by: 0.94, cx: 0.70, cy: 0.60, tx: 0.80, ty: 0.39, growAt: 0.45, bloom: 'bud', bloomAt: 2.9, size: 0.054, rot: 0.62, tilt: 1, hue: 0, phase: 4.1 },
-    { bx: 0.50, by: 0.94, cx: 0.54, cy: 0.62, tx: 0.56, ty: 0.36, growAt: 0.28, bloom: 'bud', bloomAt: 2.7, size: 0.05, rot: 0.18, tilt: 1, hue: 1, phase: 5.0 }
+    { bx: 0.50, by: 0.94, cx: 0.45, cy: 0.48, tx: 0.43, ty: 0.14, growAt: 0.35, bloom: 'bud', bloomAt: 2.3, size: 0.055, rot: -0.25, tilt: 1, hue: 0, phase: 1.7 },
+    { bx: 0.51, by: 0.94, cx: 0.57, cy: 0.48, tx: 0.61, ty: 0.17, growAt: 0.4, bloom: 'bud', bloomAt: 2.4, size: 0.058, rot: 0.32, tilt: 1, hue: 1, phase: 2.5 },
+    { bx: 0.48, by: 0.94, cx: 0.32, cy: 0.60, tx: 0.22, ty: 0.33, growAt: 0.42, bloom: 'bud', bloomAt: 2.6, size: 0.052, rot: -0.58, tilt: 1, hue: 2, phase: 3.3 },
+    { bx: 0.52, by: 0.94, cx: 0.70, cy: 0.60, tx: 0.80, ty: 0.39, growAt: 0.45, bloom: 'bud', bloomAt: 2.7, size: 0.054, rot: 0.62, tilt: 1, hue: 0, phase: 4.1 },
+    { bx: 0.50, by: 0.94, cx: 0.54, cy: 0.62, tx: 0.56, ty: 0.36, growAt: 0.28, bloom: 'bud', bloomAt: 2.5, size: 0.05, rot: 0.18, tilt: 1, hue: 1, phase: 5.0 }
   ];
 
-  // Generate leaves attached along each stem.
   const leaves = [];
   stems.forEach((s, si) => {
     const count = s.bloom === 'lily' ? 4 : 2;
@@ -73,7 +70,7 @@
         stem: s,
         u: clamp(u, 0.18, 0.82),
         side,
-        len: 0.11 + hash(si * 31 + i * 7) * 0.09,
+        len: 0.12 + hash(si * 31 + i * 7) * 0.09,
         wid: 0.022 + hash(si * 19 + i * 5) * 0.014,
         angleOff: side * (0.45 + hash(si * 23 + i * 11) * 0.55),
         growAt: s.growAt + u * 1.15,
@@ -82,19 +79,19 @@
     }
   });
 
-  // Floating pollen sparkles
-  const motes = Array.from({ length: 22 }, (_, i) => ({
-    x: 0.16 + hash(i * 17 + 1) * 0.68,
-    y: 0.14 + hash(i * 29 + 3) * 0.66,
+  const motes = Array.from({ length: 28 }, (_, i) => ({
+    x: 0.12 + hash(i * 17 + 1) * 0.76,
+    y: 0.10 + hash(i * 29 + 3) * 0.74,
     phase: hash(i * 41 + 7) * TAU,
     speed: 0.6 + hash(i * 53 + 9) * 0.9
   }));
 
   function quadPoint(s, u, sway) {
     const inv = 1 - u;
-    const x = inv * inv * s.bx + 2 * inv * u * (s.cx + sway * 0.4) + u * u * (s.tx + sway);
-    const y = inv * inv * s.by + 2 * inv * u * s.cy + u * u * (s.ty + Math.abs(sway) * 0.15);
-    return { x, y };
+    return {
+      x: inv * inv * s.bx + 2 * inv * u * (s.cx + sway * 0.4) + u * u * (s.tx + sway),
+      y: inv * inv * s.by + 2 * inv * u * s.cy + u * u * (s.ty + Math.abs(sway) * 0.15)
+    };
   }
 
   function quadTangent(s, u, sway) {
@@ -103,37 +100,35 @@
     return Math.atan2(dy, dx);
   }
 
-  function drawStem(s, progress, sway) {
+  function drawStem(s, progress, sway, S) {
     if (progress <= 0.01) return;
     const steps = 18;
-    const maxU = progress;
     octx.lineCap = 'round';
     octx.beginPath();
     for (let i = 0; i <= steps; i++) {
-      const u = (i / steps) * maxU;
-      const p = quadPoint(s, u, sway);
-      if (i === 0) octx.moveTo(p.x * cols, p.y * rows);
-      else octx.lineTo(p.x * cols, p.y * rows);
+      const p = quadPoint(s, (i / steps) * progress, sway);
+      if (i === 0) octx.moveTo(p.x * S, p.y * S);
+      else octx.lineTo(p.x * S, p.y * S);
     }
-    const grad = octx.createLinearGradient(s.bx * cols, s.by * rows, (s.tx + sway) * cols, s.ty * rows);
+    const grad = octx.createLinearGradient(s.bx * S, s.by * S, (s.tx + sway) * S, s.ty * S);
     grad.addColorStop(0, '#2e5d1e');
     grad.addColorStop(0.55, '#599b2e');
     grad.addColorStop(1, '#8fd149');
     octx.strokeStyle = grad;
-    octx.lineWidth = Math.max(1.3, cols * 0.014);
+    octx.lineWidth = Math.max(1.2, S * 0.015);
     octx.stroke();
   }
 
-  function drawLeaf(lf, grow, sway) {
+  function drawLeaf(lf, grow, sway, S) {
     if (grow <= 0.02) return;
     const p = quadPoint(lf.stem, lf.u, sway);
     const tang = quadTangent(lf.stem, lf.u, sway);
     const ang = tang + lf.angleOff;
-    const len = lf.len * grow * Math.min(cols, rows);
-    const wid = lf.wid * grow * Math.min(cols, rows);
+    const len = lf.len * grow * S;
+    const wid = lf.wid * grow * S;
 
     octx.save();
-    octx.translate(p.x * cols, p.y * rows);
+    octx.translate(p.x * S, p.y * S);
     octx.rotate(ang);
 
     const g = octx.createLinearGradient(0, 0, len, 0);
@@ -156,9 +151,9 @@
     octx.restore();
   }
 
-  function drawBud(x, y, size, rot, openAmt) {
+  function drawBud(x, y, size, rot, openAmt, S) {
     if (openAmt <= 0.02) return;
-    const r = size * openAmt * Math.min(cols, rows);
+    const r = size * openAmt * S;
     octx.save();
     octx.translate(x, y);
     octx.rotate(rot);
@@ -177,24 +172,22 @@
     octx.restore();
   }
 
-  function drawLily(x, y, size, rot, tilt, hueShift, openAmt) {
+  function drawLily(x, y, size, rot, tilt, hueShift, openAmt, S) {
     if (openAmt <= 0.01) return;
 
-    // Early bud phase before opening
     if (openAmt < 0.25) {
-      drawBud(x, y, size * 0.6, rot, openAmt / 0.25);
+      drawBud(x, y, size * 0.6, rot, openAmt / 0.25, S);
       return;
     }
 
     const bloom = smooth(0.18, 1.0, openAmt);
-    const R = size * (0.4 + 0.6 * bloom) * Math.min(cols, rows);
+    const R = size * (0.4 + 0.6 * bloom) * S;
 
     octx.save();
     octx.translate(x, y);
     octx.rotate(rot);
     octx.scale(1, tilt);
 
-    // Subtle soft glow behind the lily
     const glow = octx.createRadialGradient(0, 0, R * 0.1, 0, 0, R * 1.15);
     glow.addColorStop(0, 'rgba(255, 130, 180, 0.28)');
     glow.addColorStop(1, 'rgba(255, 130, 180, 0)');
@@ -203,7 +196,6 @@
     octx.arc(0, 0, R * 1.15, 0, TAU);
     octx.fill();
 
-    // Two rings of 3 petals (6 total)
     const palettes = [
       { deep: '#b81f62', mid: '#f265a0', edge: '#ffe6f0' },
       { deep: '#c72a6e', mid: '#ff7fb5', edge: '#fff0f6' },
@@ -218,7 +210,7 @@
       for (let i = 0; i < 3; i++) {
         const ang = offset + (i * TAU) / 3;
         const pLen = R * layerScale * (0.72 + 0.28 * bloom);
-        const pWid = R * (0.28 + 0.12 * bloom);
+        const pWid = R * (0.30 + 0.12 * bloom);
 
         octx.save();
         octx.rotate(ang);
@@ -236,15 +228,13 @@
         octx.bezierCurveTo(pLen * 0.78, pWid * 0.55, pLen * 0.32, pWid, 0, 0);
         octx.fill();
 
-        // Bright midrib vein
-        octx.strokeStyle = 'rgba(255, 225, 240, 0.55)';
+        octx.strokeStyle = 'rgba(255, 225, 240, 0.58)';
         octx.lineWidth = Math.max(0.7, R * 0.055);
         octx.beginPath();
         octx.moveTo(pLen * 0.12, 0);
         octx.lineTo(pLen * 0.85, 0);
         octx.stroke();
 
-        // Deep stargazer speckles near throat
         if (bloom > 0.45) {
           octx.fillStyle = '#750d39';
           for (let d = 0; d < 4; d++) {
@@ -259,7 +249,6 @@
       }
     }
 
-    // Center throat + stamens with golden-amber anthers
     if (bloom > 0.35) {
       const stScale = smooth(0.35, 0.9, bloom);
       octx.fillStyle = '#d5f296';
@@ -290,57 +279,55 @@
     octx.restore();
   }
 
-  function drawBee(t) {
-    // Bee appears after flowers bloom (~5.4s)
-    const appear = smooth(5.2, 6.1, t);
+  function drawBee(t, S) {
+    // Appears right after blooms open (~4.6s) and orbits clearly around the upper perimeter
+    const appear = smooth(4.5, 5.4, t);
     if (appear <= 0.01) return;
 
-    const bt = t - 5.2;
-    // Graceful wandering path visiting the pink lilies
-    const bx = (0.50 + Math.sin(bt * 0.62) * 0.28 + Math.cos(bt * 1.25) * 0.06) * cols;
-    const by = (0.38 + Math.sin(bt * 1.15) * 0.14 + Math.cos(bt * 0.55) * 0.08) * rows;
-    const vx = Math.cos(bt * 0.62) * 0.28 * 0.62 - Math.sin(bt * 1.25) * 0.06 * 1.25;
+    const bt = t - 4.5;
+    const bx = (0.50 + Math.cos(bt * 0.72) * 0.36 + Math.sin(bt * 1.45) * 0.05) * S;
+    const by = (0.28 + Math.sin(bt * 0.72) * 0.16 - Math.cos(bt * 1.3) * 0.05) * S;
+    const vx = -Math.sin(bt * 0.72) * 0.36 * 0.72 + Math.cos(bt * 1.45) * 0.05 * 1.45;
     const facing = vx >= 0 ? 1 : -1;
 
-    const r = Math.max(2.2, Math.min(cols, rows) * 0.036) * appear;
-    const flap = Math.sin(t * 36) * 0.35;
+    const r = Math.max(2.6, S * 0.046) * appear;
+    const flap = Math.sin(t * 36) * 0.38;
 
     octx.save();
     octx.translate(bx, by);
     octx.scale(facing, 1);
 
-    // Translucent fluttering wings
-    octx.fillStyle = 'rgba(235, 245, 255, 0.82)';
+    // Bright translucent fluttering wings
+    octx.fillStyle = 'rgba(245, 250, 255, 0.94)';
     octx.save();
-    octx.translate(-r * 0.15, -r * 0.65);
+    octx.translate(-r * 0.12, -r * 0.72);
     octx.rotate(-0.45 + flap);
     octx.beginPath();
-    octx.ellipse(0, 0, r * 0.72, r * 0.34, 0, 0, TAU);
+    octx.ellipse(0, 0, r * 0.82, r * 0.40, 0, 0, TAU);
     octx.fill();
     octx.restore();
 
     octx.save();
-    octx.translate(r * 0.22, -r * 0.55);
+    octx.translate(r * 0.25, -r * 0.62);
     octx.rotate(0.25 - flap);
     octx.beginPath();
-    octx.ellipse(0, 0, r * 0.58, r * 0.28, 0, 0, TAU);
+    octx.ellipse(0, 0, r * 0.68, r * 0.34, 0, 0, TAU);
     octx.fill();
     octx.restore();
 
-    // Fuzzy yellow & dark striped body
-    octx.fillStyle = '#ffd447';
+    // Vivid golden-yellow striped body
+    octx.fillStyle = '#ffe047';
     octx.beginPath();
-    octx.ellipse(0, 0, r * 0.95, r * 0.56, 0, 0, TAU);
+    octx.ellipse(0, 0, r * 1.05, r * 0.62, 0, 0, TAU);
     octx.fill();
 
-    octx.fillStyle = '#261a14';
-    octx.fillRect(-r * 0.45, -r * 0.52, r * 0.28, r * 1.04);
-    octx.fillRect(r * 0.05, -r * 0.52, r * 0.26, r * 1.04);
+    octx.fillStyle = '#1e140f';
+    octx.fillRect(-r * 0.48, -r * 0.56, r * 0.28, r * 1.12);
+    octx.fillRect(r * 0.06, -r * 0.56, r * 0.28, r * 1.12);
 
-    // Head
-    octx.fillStyle = '#2b1e16';
+    octx.fillStyle = '#241811';
     octx.beginPath();
-    octx.arc(r * 0.85, -r * 0.04, r * 0.36, 0, TAU);
+    octx.arc(r * 0.92, -r * 0.04, r * 0.38, 0, TAU);
     octx.fill();
 
     octx.restore();
@@ -349,49 +336,54 @@
   function render() {
     octx.clearRect(0, 0, cols, rows);
 
-    const swayAmp = reduced.matches ? 0 : 0.016;
+    // Aspect-compensated transform so normalized 0..1 square renders perfectly round on monospace cells!
+    const S = rows;
+    const aspectX = cellH / cellW; // >1 since chars are taller than wide
+    const oxOff = (cols - S * aspectX) * 0.5;
 
-    // 1. Draw stems
+    octx.save();
+    octx.translate(oxOff, 0);
+    octx.scale(aspectX, 1);
+
+    const swayAmp = reduced.matches ? 0 : 0.015;
+
     for (const s of stems) {
-      const grow = smooth(s.growAt, s.growAt + 1.9, time);
+      const grow = smooth(s.growAt, s.growAt + 1.8, time);
       const sway = Math.sin(time * 1.05 + s.phase) * swayAmp * grow;
-      drawStem(s, grow, sway);
+      drawStem(s, grow, sway, S);
     }
 
-    // 2. Draw leaves
     for (const lf of leaves) {
-      const stemGrow = smooth(lf.stem.growAt, lf.stem.growAt + 1.9, time);
+      const stemGrow = smooth(lf.stem.growAt, lf.stem.growAt + 1.8, time);
       if (stemGrow < lf.u) continue;
       const leafGrow = smooth(lf.growAt, lf.growAt + 1.1, time);
       const sway = Math.sin(time * 1.05 + lf.stem.phase) * swayAmp * stemGrow;
-      drawLeaf(lf, leafGrow, sway);
+      drawLeaf(lf, leafGrow, sway, S);
     }
 
-    // 3. Draw buds first, then open lilies on top
     for (const s of stems) {
       if (s.bloom !== 'bud') continue;
-      const stemGrow = smooth(s.growAt, s.growAt + 1.9, time);
+      const stemGrow = smooth(s.growAt, s.growAt + 1.8, time);
       if (stemGrow < 0.85) continue;
-      const openAmt = smooth(s.bloomAt, s.bloomAt + 1.3, time);
+      const openAmt = smooth(s.bloomAt, s.bloomAt + 1.2, time);
       const sway = Math.sin(time * 1.05 + s.phase) * swayAmp * stemGrow;
       const tip = quadPoint(s, 1, sway);
-      drawBud(tip.x * cols, tip.y * rows, s.size, s.rot + sway * 3, openAmt);
+      drawBud(tip.x * S, tip.y * S, s.size, s.rot + sway * 3, openAmt, S);
     }
 
     for (const s of stems) {
       if (s.bloom !== 'lily') continue;
-      const stemGrow = smooth(s.growAt, s.growAt + 1.9, time);
+      const stemGrow = smooth(s.growAt, s.growAt + 1.8, time);
       if (stemGrow < 0.82) continue;
-      const openAmt = smooth(s.bloomAt, s.bloomAt + 2.2, time);
+      const openAmt = smooth(s.bloomAt, s.bloomAt + 2.0, time);
       const sway = Math.sin(time * 1.05 + s.phase) * swayAmp * stemGrow;
       const tip = quadPoint(s, 1, sway);
-      drawLily(tip.x * cols, tip.y * rows, s.size, s.rot + sway * 2.5, s.tilt, s.hue, openAmt);
+      drawLily(tip.x * S, tip.y * S, s.size, s.rot + sway * 2.5, s.tilt, s.hue, openAmt, S);
     }
 
-    // 4. Draw bumblebee
-    drawBee(time);
+    drawBee(time, S);
+    octx.restore();
 
-    // 5. Convert offscreen bouquet into crisp colored ASCII grid
     const data = octx.getImageData(0, 0, cols, rows).data;
     ctx.clearRect(0, 0, width, height);
     ctx.font = `bold ${fontSize}px Menlo, Consolas, "DejaVu Sans Mono", monospace`;
@@ -410,34 +402,29 @@
         const g = data[idx + 1];
         const b = data[idx + 2];
         const lum = ((0.299 * r + 0.587 * g + 0.114 * b) / 255) * (a / 255);
-
-        // Subtle organic shimmer
         const jitter = (hash(x * 37 + y * 91) - 0.5) * 0.12;
         const ci = clamp(Math.round((lum + jitter) * rampMax), 1, rampMax);
-        const ch = RAMP[ci];
 
-        // Lift brightness slightly so dark foliage reads crisply on #090509
         const br = Math.min(255, Math.round(r * 1.12 + 10));
         const bg = Math.min(255, Math.round(g * 1.12 + 10));
         const bb = Math.min(255, Math.round(b * 1.12 + 10));
 
         ctx.fillStyle = `rgb(${br},${bg},${bb})`;
-        ctx.fillText(ch, offsetX + x * cellW, py);
+        ctx.fillText(RAMP[ci], offsetX + x * cellW, py);
       }
     }
 
-    // 6. Soft twinkling pollen motes around the bouquet
-    if (time > 2.2) {
-      const moteAlpha = smooth(2.2, 4.0, time);
+    if (time > 2.0) {
+      const moteAlpha = smooth(2.0, 3.8, time);
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
         const tw = (Math.sin(time * m.speed * 2 + m.phase) + 1) * 0.5;
-        if (tw < 0.35) continue;
+        if (tw < 0.32) continue;
         const mx = offsetX + (m.x + Math.sin(time * 0.4 + m.phase) * 0.02) * cols * cellW;
         const my = offsetY + (m.y + Math.cos(time * 0.35 + m.phase) * 0.02) * rows * cellH;
         ctx.fillStyle = i % 3 === 0
-          ? `rgba(255, 210, 232, ${(tw * 0.65 * moteAlpha).toFixed(2)})`
-          : `rgba(218, 245, 162, ${(tw * 0.5 * moteAlpha).toFixed(2)})`;
+          ? `rgba(255, 210, 232, ${(tw * 0.68 * moteAlpha).toFixed(2)})`
+          : `rgba(218, 245, 162, ${(tw * 0.52 * moteAlpha).toFixed(2)})`;
         ctx.fillText(tw > 0.78 ? '*' : '·', mx, my);
       }
     }
@@ -479,12 +466,12 @@
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    fontSize = clamp(Math.floor(Math.min(width / 76, height / 68)), 6, 11);
+    fontSize = clamp(Math.floor(Math.min(width / 74, height / 64)), 6, 11);
     ctx.font = `bold ${fontSize}px Menlo, Consolas, "DejaVu Sans Mono", monospace`;
     cellW = ctx.measureText('M').width || fontSize * 0.6;
     cellH = fontSize;
 
-    cols = Math.max(44, Math.floor(width / cellW));
+    cols = Math.max(48, Math.floor(width / cellW));
     rows = Math.max(44, Math.floor(height / cellH));
     offsetX = (width - cols * cellW) * 0.5;
     offsetY = (height - rows * cellH) * 0.5;

@@ -20,7 +20,7 @@
   let width = 1;
   let height = 1;
   let cols = 88;
-  let rows = 76;
+  let rows = 68;
   let cellW = 6;
   let cellH = 8;
   let fontSize = 8;
@@ -52,14 +52,14 @@
   };
 
   const flowers = [
-    { bx: 0.50, by: 0.94, cx: 0.44, cy: 0.55, tx: 0.36, ty: 0.28, growAt: 0.05, bloomAt: 1.9, size: 0.165, rot: -0.22, pal: 'coral',   phase: 0.3 },
-    { bx: 0.50, by: 0.94, cx: 0.51, cy: 0.50, tx: 0.52, ty: 0.22, growAt: 0.00, bloomAt: 1.7, size: 0.178, rot:  0.08, pal: 'crimson', phase: 1.1 },
-    { bx: 0.51, by: 0.94, cx: 0.60, cy: 0.56, tx: 0.69, ty: 0.34, growAt: 0.12, bloomAt: 2.1, size: 0.165, rot:  0.34, pal: 'gold',    phase: 2.0 },
-    { bx: 0.49, by: 0.94, cx: 0.36, cy: 0.62, tx: 0.27, ty: 0.48, growAt: 0.16, bloomAt: 2.2, size: 0.160, rot: -0.45, pal: 'gold',    phase: 2.8 },
-    { bx: 0.51, by: 0.94, cx: 0.64, cy: 0.66, tx: 0.72, ty: 0.54, growAt: 0.22, bloomAt: 2.4, size: 0.162, rot:  0.48, pal: 'crimson', phase: 3.6 },
-    { bx: 0.49, by: 0.94, cx: 0.41, cy: 0.70, tx: 0.35, ty: 0.62, growAt: 0.20, bloomAt: 2.3, size: 0.175, rot: -0.26, pal: 'magenta', phase: 4.4 },
-    { bx: 0.50, by: 0.94, cx: 0.53, cy: 0.68, tx: 0.54, ty: 0.57, growAt: 0.14, bloomAt: 2.0, size: 0.185, rot:  0.14, pal: 'pearl',   phase: 5.1 },
-    { bx: 0.50, by: 0.94, cx: 0.47, cy: 0.58, tx: 0.46, ty: 0.40, growAt: 0.10, bloomAt: 1.95,size: 0.170, rot: -0.08, pal: 'orchid',  phase: 5.8 }
+    { bx: 0.50, by: 0.94, cx: 0.43, cy: 0.55, tx: 0.34, ty: 0.28, growAt: 0.05, bloomAt: 1.8, size: 0.162, rot: -0.22, pal: 'coral',   phase: 0.3 },
+    { bx: 0.50, by: 0.94, cx: 0.51, cy: 0.50, tx: 0.52, ty: 0.21, growAt: 0.00, bloomAt: 1.6, size: 0.175, rot:  0.08, pal: 'crimson', phase: 1.1 },
+    { bx: 0.51, by: 0.94, cx: 0.61, cy: 0.56, tx: 0.71, ty: 0.34, growAt: 0.12, bloomAt: 2.0, size: 0.162, rot:  0.34, pal: 'gold',    phase: 2.0 },
+    { bx: 0.49, by: 0.94, cx: 0.34, cy: 0.62, tx: 0.24, ty: 0.48, growAt: 0.16, bloomAt: 2.1, size: 0.158, rot: -0.45, pal: 'gold',    phase: 2.8 },
+    { bx: 0.51, by: 0.94, cx: 0.66, cy: 0.66, tx: 0.74, ty: 0.54, growAt: 0.22, bloomAt: 2.3, size: 0.160, rot:  0.48, pal: 'crimson', phase: 3.6 },
+    { bx: 0.49, by: 0.94, cx: 0.40, cy: 0.70, tx: 0.33, ty: 0.62, growAt: 0.20, bloomAt: 2.2, size: 0.172, rot: -0.26, pal: 'magenta', phase: 4.4 },
+    { bx: 0.50, by: 0.94, cx: 0.53, cy: 0.68, tx: 0.54, ty: 0.57, growAt: 0.14, bloomAt: 1.9, size: 0.180, rot:  0.14, pal: 'pearl',   phase: 5.1 },
+    { bx: 0.50, by: 0.94, cx: 0.47, cy: 0.58, tx: 0.46, ty: 0.40, growAt: 0.10, bloomAt: 1.85,size: 0.168, rot: -0.08, pal: 'orchid',  phase: 5.8 }
   ];
 
   const blades = Array.from({ length: 24 }, (_, i) => {
@@ -67,9 +67,9 @@
     return {
       bx: 0.50 + spread * 0.04,
       by: 0.95,
-      cx: 0.50 + spread * (0.14 + hash(i * 11) * 0.12),
+      cx: 0.50 + spread * (0.15 + hash(i * 11) * 0.12),
       cy: 0.74 - hash(i * 17) * 0.16,
-      tx: 0.50 + spread * (0.24 + hash(i * 23) * 0.16),
+      tx: 0.50 + spread * (0.28 + hash(i * 23) * 0.16),
       ty: 0.52 + Math.abs(spread) * 0.22 - hash(i * 29) * 0.12,
       growAt: hash(i * 7) * 0.45,
       phase: hash(i * 41) * TAU,
@@ -77,11 +77,13 @@
     };
   });
 
-  const stars = Array.from({ length: 65 }, (_, i) => ({
+  // Rich starry night sky matching the video
+  const stars = Array.from({ length: 95 }, (_, i) => ({
     x: hash(i * 13 + 1),
     y: hash(i * 29 + 3),
     phase: hash(i * 47 + 7) * TAU,
-    speed: 0.9 + hash(i * 61 + 9) * 1.5
+    speed: 0.9 + hash(i * 61 + 9) * 1.5,
+    tint: i % 4
   }));
 
   function quadPt(bx, by, cx, cy, tx, ty, u, sway) {
@@ -92,16 +94,16 @@
     };
   }
 
-  function drawCurve(bx, by, cx, cy, tx, ty, prog, sway, lineW, c0, c1) {
+  function drawCurve(bx, by, cx, cy, tx, ty, prog, sway, lineW, c0, c1, S) {
     if (prog <= 0.01) return;
     octx.beginPath();
     const steps = 16;
     for (let i = 0; i <= steps; i++) {
       const p = quadPt(bx, by, cx, cy, tx, ty, (i / steps) * prog, sway);
-      if (i === 0) octx.moveTo(p.x * cols, p.y * rows);
-      else octx.lineTo(p.x * cols, p.y * rows);
+      if (i === 0) octx.moveTo(p.x * S, p.y * S);
+      else octx.lineTo(p.x * S, p.y * S);
     }
-    const g = octx.createLinearGradient(bx * cols, by * rows, (tx + sway) * cols, ty * rows);
+    const g = octx.createLinearGradient(bx * S, by * S, (tx + sway) * S, ty * S);
     g.addColorStop(0, c0);
     g.addColorStop(1, c1);
     octx.strokeStyle = g;
@@ -110,13 +112,13 @@
     octx.stroke();
   }
 
-  function drawLily(x, y, size, rot, palName, openAmt) {
+  function drawLily(x, y, size, rot, palName, openAmt, S) {
     if (openAmt <= 0.01) return;
     const pal = palettes[palName];
 
     if (openAmt < 0.26) {
       const k = openAmt / 0.26;
-      const r = size * 0.42 * k * Math.min(cols, rows);
+      const r = size * 0.42 * k * S;
       octx.save();
       octx.translate(x, y);
       octx.rotate(rot * 0.5);
@@ -135,7 +137,7 @@
     }
 
     const bloom = smooth(0.18, 1.0, openAmt);
-    const R = size * (0.38 + 0.62 * bloom) * Math.min(cols, rows);
+    const R = size * (0.38 + 0.62 * bloom) * S;
 
     octx.save();
     octx.translate(x, y);
@@ -222,6 +224,16 @@
 
   function render() {
     octx.clearRect(0, 0, cols, rows);
+
+    // Aspect-true transform so flowers render perfectly round on monospace cells!
+    const S = rows;
+    const aspectX = cellH / cellW;
+    const oxOff = (cols - S * aspectX) * 0.5;
+
+    octx.save();
+    octx.translate(oxOff, 0);
+    octx.scale(aspectX, 1);
+
     const swayAmp = reduced.matches ? 0 : 0.014;
 
     for (const b of blades) {
@@ -230,9 +242,10 @@
       drawCurve(
         b.bx, b.by, b.cx, b.cy, b.tx, b.ty,
         grow, sway,
-        Math.max(1.0, cols * 0.011),
+        Math.max(1.0, S * 0.013),
         '#1f5418',
-        b.bright > 0.5 ? '#87db48' : '#5bb531'
+        b.bright > 0.5 ? '#87db48' : '#5bb531',
+        S
       );
     }
 
@@ -242,20 +255,23 @@
       drawCurve(
         f.bx, f.by, f.cx, f.cy, f.tx, f.ty,
         grow, sway,
-        Math.max(1.3, cols * 0.014),
+        Math.max(1.3, S * 0.016),
         '#255e1c',
-        '#7fd147'
+        '#7fd147',
+        S
       );
     }
 
     for (const f of flowers) {
       const grow = smooth(f.growAt, f.growAt + 1.5, time);
       if (grow < 0.85) continue;
-      const openAmt = smooth(f.bloomAt, f.bloomAt + 2.3, time);
+      const openAmt = smooth(f.bloomAt, f.bloomAt + 2.2, time);
       const sway = Math.sin(time * 0.95 + f.phase) * swayAmp * grow;
       const tip = quadPt(f.bx, f.by, f.cx, f.cy, f.tx, f.ty, 1, sway);
-      drawLily(tip.x * cols, tip.y * rows, f.size, f.rot + sway * 2.4, f.pal, openAmt);
+      drawLily(tip.x * S, tip.y * S, f.size, f.rot + sway * 2.4, f.pal, openAmt, S);
     }
+
+    octx.restore();
 
     ctx.clearRect(0, 0, width, height);
     ctx.font = `bold ${fontSize}px Menlo, Consolas, "DejaVu Sans Mono", monospace`;
@@ -265,9 +281,10 @@
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const tw = (Math.sin(time * s.speed + s.phase) + 1) * 0.5;
-      if (tw < 0.25) continue;
-      ctx.fillStyle = `rgba(225, 225, 245, ${(tw * 0.55).toFixed(2)})`;
-      ctx.fillText(tw > 0.85 ? '+' : '·', s.x * width, s.y * height);
+      if (tw < 0.2) continue;
+      const col = s.tint === 0 ? '255,222,238' : s.tint === 1 ? '255,244,205' : '225,230,255';
+      ctx.fillStyle = `rgba(${col},${(0.18 + tw * 0.62).toFixed(2)})`;
+      ctx.fillText(tw > 0.84 ? '+' : '·', s.x * width, s.y * height);
     }
 
     const data = octx.getImageData(0, 0, cols, rows).data;
@@ -332,13 +349,13 @@
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    fontSize = clamp(Math.floor(Math.min(width / 76, height / 68)), 6, 11);
+    fontSize = clamp(Math.floor(Math.min(width / 74, height / 64)), 6, 11);
     ctx.font = `bold ${fontSize}px Menlo, Consolas, "DejaVu Sans Mono", monospace`;
     cellW = ctx.measureText('M').width || fontSize * 0.6;
     cellH = fontSize;
 
-    cols = Math.max(46, Math.floor(width / cellW));
-    rows = Math.max(46, Math.floor(height / cellH));
+    cols = Math.max(48, Math.floor(width / cellW));
+    rows = Math.max(44, Math.floor(height / cellH));
     offsetX = (width - cols * cellW) * 0.5;
     offsetY = (height - rows * cellH) * 0.5;
 
