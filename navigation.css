@@ -8,3 +8,12 @@
 .site-menu a:focus-visible,.site-menu summary:focus-visible{outline:2px solid var(--ink,#ff92b2);outline-offset:-4px}.controls{max-width:100%;gap:9px}.controls button,.controls .back{min-height:44px}
 @media(max-width:480px){.site-menu{margin-bottom:20px;border-radius:16px}.site-menu .site-links{grid-template-columns:repeat(2,minmax(0,1fr))}.site-menu .site-links a:last-child{grid-column:1/-1}.site-menu summary{padding-left:14px;padding-right:95px}.menu-toggle{right:13px}}
 @media(prefers-reduced-motion:reduce){.site-menu *{transition:none!important}}
+
+/* design-unify:start */
+.site-menu{border-radius:8px;font-family:'DM Sans',Arial,sans-serif;background:color-mix(in srgb,var(--bg,#130b11) 88%,transparent);backdrop-filter:blur(6px)}
+.site-menu summary{min-height:62px;padding-top:13px;padding-bottom:13px}
+.menu-caption{font:500 9px 'DM Sans',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.menu-current{font:400 20px/1.15 'Cormorant Garamond',Georgia,serif;letter-spacing:-.2px}
+.menu-toggle{font:500 11px 'DM Sans',Arial,sans-serif;letter-spacing:.04em}
+.site-menu .site-links a{border-radius:5px;font:500 11px/1.35 'DM Sans',Arial,sans-serif;letter-spacing:.02em}
+/* design-unify:end */
