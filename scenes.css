@@ -17,6 +17,11 @@ h1{font:400 clamp(30px,4.2vw,42px)/1.05 'Cormorant Garamond',Georgia,serif;lette
 .controls button:hover,.controls .back:hover{background:color-mix(in srgb,var(--ink) 14%,transparent);border-color:color-mix(in srgb,var(--ink) 60%,transparent);transform:translateY(-1px)}
 .controls #music-toggle[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 18%,transparent);border-color:var(--ink);color:#fff}
 .note{font:italic 15px 'Cormorant Garamond',Georgia,serif;letter-spacing:.03em;opacity:.85}
+body.clean-scene main{justify-content:space-between;padding:18px 14px 22px;gap:12px}
+body.clean-scene .scene{width:min(94vw,680px,68svh);margin:auto 0}
+body.clean-scene .site-menu{margin:0 auto;max-width:520px}
+body.clean-scene .site-menu summary{min-height:46px;padding:10px 92px 10px 16px;display:flex;align-items:center}
+body.clean-scene .menu-caption{display:none}
 body[data-scene="mektup"] .controls .back{color:#8a4b52;border-color:#e3a99b}
 @media(prefers-reduced-motion:reduce){.controls button,.controls .back{transition:none}.controls button:hover,.controls .back:hover{transform:none}}
 /* design-unify:end */

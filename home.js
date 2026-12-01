@@ -77,11 +77,11 @@
   const palettes = {rose:[239,152,183], gold:[245,196,116], blue:[160,184,255]};
   const shapeNames = {heart:'Kalp', infinity:'Sonsuzluk', butterfly:'Kelebek', flower:'Çiçek'};
   const captions = {heart:'ne şekle girse de, hep sana.', infinity:'sonunu bulamadım, sana olan sevgim gibi.', butterfly:'hani sen yazınca içim kıpır kıpır oluyor ya.', flower:'bütün çiçeklerim sana açsın.'};
-  const scenes = [$('#hero-canvas'), $('#universe-canvas')].map((canvas, i) => ({
+  const scenes = [$('#hero-canvas'), $('#universe-canvas')].filter(Boolean).map((canvas, i) => ({
     canvas, ctx:canvas.getContext('2d'), points:pointsFor('heart'), target:pointsFor('heart'),
-    palette:'rose', shape:'heart', visible:false, width:1, height:1, hero:i===0
+    palette:'rose', shape:'heart', visible:false, width:1, height:1, hero:canvas.id==='hero-canvas'
   }));
-  const workshop = scenes[1];
+  const workshop = scenes.find(s => !s.hero) || null;
   let paused = reduced.matches, raf = null, last = 0, clock = 0;
   function render(scene) {
     const {ctx,width:w,height:h,points} = scene;
@@ -141,34 +141,38 @@
   function sync() {
     if(raf!==null)cancelAnimationFrame(raf);
     raf=null;last=0;
-    motion.setAttribute('aria-pressed',String(paused));
-    motion.setAttribute('aria-label',paused?'Animasyonu oynat':'Animasyonu durdur');
-    motion.firstElementChild.textContent=paused?'▷':'Ⅱ';
+    if(motion){
+      motion.setAttribute('aria-pressed',String(paused));
+      motion.setAttribute('aria-label',paused?'Animasyonu oynat':'Animasyonu durdur');
+      motion.firstElementChild.textContent=paused?'▷':'Ⅱ';
+    }
     if(canAnimate())raf=requestAnimationFrame(tick);
   }
-  motion.addEventListener('click',()=>{paused=!paused;sync();});
+  if(motion)motion.addEventListener('click',()=>{paused=!paused;sync();});
   reduced.addEventListener('change',()=>{paused=reduced.matches;scenes.forEach(s=>{s.points=s.target.map(p=>({...p}));render(s);});sync();});
   document.addEventListener('visibilitychange',sync);
-  $$('[data-shape]').forEach(button=>button.addEventListener('click',()=>{
-    workshop.shape=button.dataset.shape;
-    workshop.target=pointsFor(workshop.shape);
-    $$('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    workshop.canvas.setAttribute('aria-label',shapeNames[workshop.shape]+' şeklinde ışık parçacıkları');
-    $('#shape-caption').textContent=captions[workshop.shape];
-    if(paused||reduced.matches){workshop.points=workshop.target.map(p=>({...p}));render(workshop);}
-    sync();
-  }));
-  $$('[data-palette]').forEach(button=>button.addEventListener('click',()=>{
-    workshop.palette=button.dataset.palette;
-    $$('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    render(workshop);
-  }));
+  if(workshop){
+    $$('[data-shape]').forEach(button=>button.addEventListener('click',()=>{
+      workshop.shape=button.dataset.shape;
+      workshop.target=pointsFor(workshop.shape);
+      $$('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      workshop.canvas.setAttribute('aria-label',shapeNames[workshop.shape]+' şeklinde ışık parçacıkları');
+      $('#shape-caption').textContent=captions[workshop.shape];
+      if(paused||reduced.matches){workshop.points=workshop.target.map(p=>({...p}));render(workshop);}
+      sync();
+    }));
+    $$('[data-palette]').forEach(button=>button.addEventListener('click',()=>{
+      workshop.palette=button.dataset.palette;
+      $$('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      render(workshop);
+    }));
+  }
   const observer=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>{const scene=scenes.find(s=>s.canvas===entry.target);scene.visible=entry.isIntersecting;});sync();
+    entries.forEach(entry=>{const scene=scenes.find(s=>s.canvas===entry.target);if(scene)scene.visible=entry.isIntersecting;});sync();
   });
-  const resizeObserver=new ResizeObserver(entries=>entries.forEach(entry=>resize(scenes.find(s=>s.canvas===entry.target))));
+  const resizeObserver=new ResizeObserver(entries=>entries.forEach(entry=>{const s=scenes.find(x=>x.canvas===entry.target);if(s)resize(s);}));
   scenes.forEach(scene=>{resize(scene);observer.observe(scene.canvas);resizeObserver.observe(scene.canvas);});
-  if(!workshop.ctx){motion.disabled=true;$('.canvas-caption').textContent='Bu tarayıcı çizimi desteklemiyor; aşağıdaki sürprizlere göz atabilirsin.';}
+  if(workshop&&!workshop.ctx&&motion){motion.disabled=true;$('.canvas-caption').textContent='Bu tarayıcı çizimi desteklemiyor; aşağıdaki sürprizlere göz atabilirsin.';}
   sync();
 
   // Small, static SVG previews: the nine full animations only run on their own pages.
